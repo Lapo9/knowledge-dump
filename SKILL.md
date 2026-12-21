@@ -1,6 +1,6 @@
 ---
 name: knowledge-dump
-description: Save, merge, retrieve, or identify durable technical knowledge for personal Markdown diaries. Use when the user explicitly invokes $knowledge-dump to capture learning, update previous notes, find topics worth saving from the conversation, check whether a topic is covered, or answer a question from the saved notes.
+description: Save, merge, retrieve, or identify durable technical knowledge for personal Markdown diaries. Use when the user explicitly invokes $knowledge-dump to capture learning, update previous notes, find topics worth saving from the conversation, save selected topics from a prior review, check whether a topic is covered, or answer a question from the saved notes.
 ---
 
 # Knowledge dump
@@ -9,7 +9,7 @@ Maintain a personal knowledge base of Markdown diaries organized by subject. Cap
 
 ## Select the operation
 
-- Apply this skill only to the current request when the user explicitly invokes `$knowledge-dump`. Ordinary follow-up questions without that invocation use normal assistant behavior, including general knowledge and available research tools as appropriate. Do not carry the notes-only restriction into later turns.
+- Apply this skill to the current request when the user explicitly invokes `$knowledge-dump`. Also treat a direct follow-up request to add topics by their previously proposed labels as an explicit write request, even if the user does not repeat `$knowledge-dump`. Ordinary follow-up questions use normal assistant behavior, including general knowledge and available research tools as appropriate. Do not carry the notes-only restriction into later turns.
 - When the user asks to save, capture, or update learning, follow the write workflow below. When the user asks whether a topic is covered or asks a question about a concept, follow the read-only retrieval workflow. When the user asks what is worth adding to the diaries, follow the read-only review workflow. If explicitly asked to perform several operations, distinguish their results.
 
 ## Locate the knowledge base
@@ -32,19 +32,24 @@ Maintain a personal knowledge base of Markdown diaries organized by subject. Cap
 ## Review the conversation for learning (read-only)
 
 - When asked what is worth adding to the diaries, examine the available conversation context, including earlier relevant messages, investigations, results, and clarifications. Respect any topic or scope specified by the user.
-- Identify reusable knowledge that meets the criteria in **Extract the learning**. Prioritize noteworthy mechanisms, concepts, pitfalls, and discoveries that would be valuable for future revision. Skip routine project work, trivial details, repeated explanations, and unsupported conclusions. Do not invent additional learning topics or research unrelated material.
+- Identify reusable knowledge that meets the criteria in **Extract the learning**. Prioritize transferable concepts, principles, mechanisms, and pitfalls behind concrete investigations. Use project-specific incidents as examples of the underlying knowledge when they illuminate it. Skip routine project work, trivial details, repeated explanations, and unsupported conclusions. Suggest only topics actually discussed or established in the conversation. Do not extrapolate into unrelated theory or research additional material.
 - Compare each candidate against the actual diary contents using **Find the right diary** and **Merge, deduplicate, and correct**. Exclude topics whose relevant knowledge is already captured. Group closely related findings into one candidate when they belong together.
-- Present a concise list of worthwhile candidates. For each, include the topic, the specific insight worth recording, and one of the following classifications.
-  - **New topic** — the concept is not yet documented. Indicate the proposed new diary or new section in a suitable existing diary.
+- Present worthwhile candidates in two categories, in this order.
+  - **Conceptual knowledge** — transferable concepts, principles, mechanisms, and technical lessons. Prioritize these suggestions. Use labels `C1`, `C2`, and so on.
+  - **Project-specific knowledge** — implementation details, architectural decisions, and concrete findings that have independent long-term value within the project. Use labels `P1`, `P2`, and so on. Omit an incident as a separate suggestion when it is sufficiently covered as an example of a conceptual topic.
+- Give each candidate a unique label, a concise descriptive topic title, the specific insight worth recording, and one of the following classifications within its category.
+  - **New topic** — the knowledge is not yet documented. Indicate the proposed new diary or new section in a suitable existing diary.
   - **Update** — existing notes cover the topic but the conversation adds a meaningful finding, clarification, or correction. Identify the existing diary path and section heading, and briefly explain what would add value.
+- Keep labels stable within the conversation. Preserve the label for the same topic across later reviews and assign unused labels to new candidates. Do not reuse a label for an unrelated topic. If a category has no worthwhile candidates, say so without inventing suggestions.
 - Distinguish the novelty of the knowledge from the proposed file change: a new topic may fit into an existing broader diary. Use actual diary paths and headings for existing coverage and label any proposed file or section as such. If the knowledge base cannot be inspected, report that limitation and do not claim that a candidate is new or already covered.
 - If no worthwhile new knowledge is found, say so plainly, mentioning relevant existing coverage when helpful. Do not fabricate suggestions to fill the list.
-- Do not create or edit any diary during the review. Save selected topics only if the user subsequently requests it using the write workflow. This mode may use conversation context to identify candidates and diary contents to assess novelty. The notes-only restriction in the retrieval workflow does not apply to a review.
+- Do not create or edit any diary during the review. Save selected topics only if the user subsequently requests it using the write workflow (e.g. "Add topic C1" or "Add topics C2 and P1"). Labels are conversation-local selection identifiers. Do not add them to the diaries or create a separate record for them. This mode may use conversation context to identify candidates and diary contents to assess novelty. The notes-only restriction in the retrieval workflow does not apply to a review.
 
 ## Extract the learning (write workflow)
 
 - Use the requested topic and relevant conversation context, including earlier messages in the session. For an update, include all relevant new findings since prior saves that are still available in context.
-- Extract durable concepts, mechanisms, reasoning, and useful distinctions. Identify symptoms and the root cause of a concrete problem when they illuminate a general concept.
+- When the user selects one or more previously proposed topic labels, resolve them against the review in the available conversation and save only the selected topics. Recheck the existing diaries to account for any intervening changes. If a label cannot be resolved unambiguously, ask which topic the user means before writing that topic.
+- Extract durable concepts, mechanisms, reasoning, and useful distinctions. Organize notes around the underlying concepts learned during the investigation. Use concrete problems, their symptoms, root causes, and solutions as illustrative examples. Preserve project-specific details when necessary to understand the concept or when they have independent long-term value.
 - Prioritize what the user investigated, asked about, tested, or clarified. Include the relevant conceptual background needed to understand those findings independently.
 - Preserve meaningful qualifications such as language version, operating system, ABI, compiler, linker, or hardware dependencies. Separate observed results from general guarantees and provisional explanations.
 - Retain short, illustrative examples when they improve understanding. Omit irrelevant project history, repetitive troubleshooting, abandoned hypotheses, conversational filler, sensitive details, and implementation minutiae that do not teach a reusable lesson.
@@ -88,6 +93,6 @@ Maintain a personal knowledge base of Markdown diaries organized by subject. Cap
 
 - Save the changes to the chosen diary files. Inspect the resulting diff or reread the edited sections to verify that the intended changes were saved and unrelated content was preserved.
 - Do not commit or push the knowledge base unless the user asks. Leave version control to the user's normal workflow.
-- Give a brief change report after every write request. List the files and exact sections created or updated, the main genuinely new findings, and any corrections or meaningful expansions.
+- Give a brief change report after every write request. List the files and exact sections created or updated, the main genuinely new findings, and any corrections or meaningful expansions. When saving selected topics by label, report the outcome for each selected label.
 - Explicitly warn the user when the requested topic was already covered, even if the update introduced additional knowledge. Point to the original diary paths and section headings, and distinguish the previously documented concepts from the new additions. If only part of the topic was documented, indicate which part.
 - If there are no new findings, say so and identify exactly where the existing coverage is stored. Leave the files unchanged. Report missing information, unresolved contradictions, or style-skill availability problems when they affect the result.
