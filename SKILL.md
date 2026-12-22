@@ -123,10 +123,26 @@ Apply the skill only when explicitly invoked or when the user asks to save previ
 
 1. Resolve the requested topic or selected labels against the available conversation and determine the mode and project for each. Save only the requested topics and scopes, including relevant new findings since prior saves. If a label is ambiguous or missing from context, ask which topic it refers to.
 2. Extract durable knowledge according to **Choose the knowledge mode**. Preserve conditions and qualifications (e.g. platform, language version, ABI, hardware). Distinguish observed results, established guarantees, and unresolved questions. Omit irrelevant project history, repetitive troubleshooting, abandoned hypotheses, sensitive details, and unrelated theory.
-3. Recheck existing coverage and the appropriate destination using the mode and topic-matching rules. When saving related entries in both modes, link the project entry to the conceptual entry. Integrate genuine additions into the existing bullet or section where possible. Preserve meaningful qualifications, useful references, manual edits, and unrelated content. Correct verified errors in place. Flag unresolved contradictions. Never fabricate facts, citations, or missing conversation details.
+3. Run the pre-edit checks in **Git synchronization** below, then recheck existing coverage and the appropriate destination using the mode and topic-matching rules. When saving related entries in both modes, link the project entry to the conceptual entry. Integrate genuine additions into the existing bullet or section where possible. Preserve meaningful qualifications, useful references, manual edits, and unrelated content. Correct verified errors in place. Flag unresolved contradictions. Never fabricate facts, citations, or missing conversation details.
 4. Preserve existing useful content and section placement. Do not restyle unrelated sections or append dated session summaries.
 5. **Mandatory format gate:** Before saving, check every new or changed section against its mode (including the portability or return-to-project test) and **Mandatory note format**. Ensure its destination matches the mode. Correct any violations before writing.
-6. If no new or corrective knowledge remains, leave the files unchanged. Otherwise save the changes and inspect the resulting diff or edited sections. Verify that the saved content still satisfies the mode and mandatory format rules, is accurate, avoids duplicates, and preserves existing useful content. Fix any violations before reporting completion. Do not commit or push unless explicitly requested.
+6. If no new or corrective knowledge remains, leave the files unchanged. Otherwise save the changes and inspect the resulting diff or edited sections. Verify that the saved content still satisfies the mode and mandatory format rules, is accurate, avoids duplicates, and preserves existing useful content. Fix any violations before reporting completion. Complete **Git synchronization** below when applicable.
+
+### Git synchronization (write requests only)
+
+If the knowledge directory itself is a Git repository, follow this workflow unless the user opts out. Never operate on an enclosing project repository. Retrieval and review remain read-only.
+
+- **Before editing:** confirm that `master` is checked out, the index and worktree are clean, and no Git operation is in progress. Otherwise stop and explain. Pull with `git pull --ff-only` before rechecking coverage, using the configured upstream `master` or the sole remote's existing `master` if no upstream is set. Do not guess if the destination is ambiguous. Stop on divergence, conflicts, or other unsafe errors; if no suitable remote is available or it is inaccessible, continue locally and report the limitation.
+- **After verification:** stage only diary paths changed by this invocation and inspect the staged diff. If unexpected changes are present, stop. Make one commit per invocation with a meaningful subject and these Git trailers, separated from the subject/body by a blank line:
+
+  ```text
+  Project: <project name, or General>
+  Machine: <machine name>
+  ```
+
+  Identify the project from the current work context, independently of knowledge mode. Use `CODEX_KNOWLEDGE_MACHINE` if set, otherwise the system hostname. Use the existing Git author configuration. No commit for a no-op.
+- **Push:** after committing, push only `master` to the same remote branch, if available. Do not push unrelated pre-existing commits without approval. On failure, preserve the local commit and report why synchronization failed. Never force-push, automatically stash, rebase, merge divergent history, or destructively reset.
+- **Report:** include the commit SHA and pull/push status or any blocker in the change report. For rollback, prefer `git revert`.
 
 ### Report the result
 
